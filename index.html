@@ -2,7 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12151a" />
   <title>Kampüs-Kapsül 3B v7 | Tek Dosya Gezgin (Düzen A + B)</title>
   <style>
     :root {
@@ -100,6 +101,206 @@
     #loading { position: absolute; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #12151a; color: var(--accent); gap: 8px; font-size: 15px; }
     #joy { position: absolute; bottom: 60px; left: 20px; width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(226,160,63,0.65); z-index: 20; display: none; touch-action: none; }
     #joy-k { position: absolute; left: 32px; top: 32px; width: 40px; height: 40px; border-radius: 50%; background: rgba(226,160,63,0.85); pointer-events: none; }
+
+    /* === MOBILE RESPONSIVE OVERLAY & BOTTOM SHEET === */
+    html, body {
+      height: 100%;
+      height: 100dvh;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #wrap canvas { touch-action: none; display: block; }
+    #mobile-dock, #mobile-backdrop, .sheet-header, #mobile-cam-bar { display: none; }
+
+    @media (max-width: 900px) {
+      .hud-top {
+        top: max(10px, env(safe-area-inset-top));
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: calc(100% - 20px);
+        overflow: hidden;
+        padding: 8px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .hud-top h1 {
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      #desc { display: none; }
+      .badges { margin-top: 0; flex-shrink: 0; }
+      .hint { display: none !important; }
+
+      #mobile-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.54);
+        z-index: 28;
+        display: none;
+      }
+      body.sheet-open #mobile-backdrop { display: block; }
+
+      .panel {
+        position: fixed;
+        top: auto;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 74dvh;
+        border-radius: 18px 18px 0 0;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        padding: 0 14px calc(18px + env(safe-area-inset-bottom)) 14px;
+        z-index: 30;
+        transform: translateY(105%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        -webkit-overflow-scrolling: touch;
+      }
+      body.sheet-open .panel { transform: translateY(0); }
+
+      .sheet-header {
+        display: flex;
+        flex-direction: column;
+        position: sticky;
+        top: 0;
+        background: rgba(15, 18, 24, 0.96);
+        padding: 10px 0 8px 0;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border);
+        z-index: 2;
+      }
+      .sheet-handle {
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.28);
+        margin: 0 auto 8px auto;
+      }
+      .sheet-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .sheet-title-row span {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+      #btn-sheet-close {
+        flex: 0 0 auto;
+        min-height: 36px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 700;
+        border-color: var(--accent);
+        background: rgba(226, 160, 63, 0.18);
+      }
+
+      .panel button, .panel select {
+        min-height: 40px;
+        padding: 8px 10px;
+        font-size: 13px;
+      }
+      .panel input[type="range"] { height: 28px; }
+
+      #mobile-cam-bar {
+        position: fixed;
+        bottom: calc(68px + env(safe-area-inset-bottom));
+        left: 10px;
+        right: 10px;
+        z-index: 20;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 2px 0;
+      }
+      #mobile-cam-bar::-webkit-scrollbar { display: none; }
+      #mobile-cam-bar button {
+        flex: 0 0 auto;
+        min-width: auto;
+        min-height: 34px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        background: rgba(15, 18, 24, 0.88);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        backdrop-filter: blur(8px);
+      }
+      #mobile-cam-bar button.active {
+        background: rgba(226, 160, 63, 0.92);
+        color: #12151a;
+        border-color: var(--accent);
+      }
+
+      #mobile-dock {
+        position: fixed;
+        bottom: max(12px, env(safe-area-inset-bottom));
+        left: 10px;
+        right: 10px;
+        z-index: 22;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding: 6px;
+        background: rgba(15, 18, 24, 0.90);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 14px;
+        backdrop-filter: blur(10px);
+      }
+      #mobile-dock button {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 6px 4px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #m-btn-menu {
+        background: rgba(226, 160, 63, 0.28);
+        border-color: var(--accent);
+        color: #fff;
+        font-weight: 700;
+      }
+
+      body.sheet-open #mobile-cam-bar,
+      body.sheet-open #mobile-dock,
+      body.present-mode #mobile-cam-bar,
+      body.present-mode #mobile-dock,
+      body.present-mode #mobile-backdrop {
+        display: none !important;
+      }
+
+      #joy { bottom: calc(122px + env(safe-area-inset-bottom)); left: 16px; }
+      #tooltip { bottom: calc(122px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); text-align: center; }
+      .split-tag { bottom: calc(122px + env(safe-area-inset-bottom)); font-size: 11px; padding: 4px 8px; }
+      #present-exit { bottom: max(18px, env(safe-area-inset-bottom)); right: 14px; }
+    }
+
+    @media (max-width: 900px) and (max-height: 480px) {
+      .panel { max-height: 82dvh; }
+      .hud-top { padding: 6px 10px; }
+      #mobile-cam-bar { bottom: calc(60px + env(safe-area-inset-bottom)); }
+      #mobile-dock button { min-height: 36px; }
+    }
   </style>
   
 </head>
@@ -129,7 +330,13 @@
       <div>Durum: <span id="dbg-state">Aktif</span></div>
     </div>
 
+    <div id="mobile-backdrop" class="ui-chrome"></div>
+
     <div class="panel ui-chrome">
+      <div class="sheet-header">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title-row"><span>Kontroller ve Ayarlar</span><button id="btn-sheet-close" type="button">Kapat ✕</button></div>
+      </div>
       <div>
         <div class="sec">Gezinme · Düzen · Karşılaştırma</div>
         <div class="row">
@@ -225,6 +432,24 @@
           <button data-cam="interior">9. M1 Odak İç</button>
         </div>
       </div>
+    </div>
+
+    <div id="mobile-cam-bar" class="ui-chrome" aria-label="Hızlı Kameralar">
+      <button data-mcam="lplan" class="active">1. L-Plan</button>
+      <button data-mcam="bplan">2. Düzen B</button>
+      <button data-mcam="sunum">3. Sunum</button>
+      <button data-mcam="study_ext">4. Ders</button>
+      <button data-mcam="bufe">5. Büfe</button>
+      <button data-mcam="room8">6. 8 Kişilik</button>
+      <button data-mcam="green">7. Yeşil</button>
+      <button data-mcam="wc">8. WC</button>
+      <button data-mcam="interior">9. Odak İç</button>
+    </div>
+    <div id="mobile-dock" class="ui-chrome">
+      <button id="m-btn-layout" type="button">Düzen: A</button>
+      <button id="m-btn-time" type="button">Gündüz</button>
+      <button id="m-btn-nav" type="button">Yörünge</button>
+      <button id="m-btn-menu" type="button">Kontroller</button>
     </div>
 
     <div id="tooltip"></div>
@@ -63597,6 +63822,92 @@ async function boot() {
   requestAnimationFrame(animate);
 }
 boot();
+
+// === MOBILE UI & TOUCH ENHANCEMENTS ===
+(function initMobileUI() {
+  if (renderer && renderer.domElement) {
+    renderer.domElement.style.touchAction = 'none';
+  }
+  const toggleSheet = (force) => {
+    if (typeof force === 'boolean') document.body.classList.toggle('sheet-open', force);
+    else document.body.classList.toggle('sheet-open');
+  };
+  const mMenu = document.getElementById('m-btn-menu');
+  const mClose = document.getElementById('btn-sheet-close');
+  const mBackdrop = document.getElementById('mobile-backdrop');
+  if (mMenu) mMenu.onclick = () => toggleSheet();
+  if (mClose) mClose.onclick = () => toggleSheet(false);
+  if (mBackdrop) mBackdrop.onclick = () => toggleSheet(false);
+
+  const mLayout = document.getElementById('m-btn-layout');
+  const btnA = document.getElementById('btn-A');
+  const btnB = document.getElementById('btn-B');
+  if (mLayout && btnA && btnB) {
+    mLayout.onclick = () => {
+      const nextIsB = btnA.classList.contains('active');
+      (nextIsB ? btnB : btnA).click();
+      mLayout.textContent = nextIsB ? 'Düzen: B' : 'Düzen: A';
+    };
+  }
+
+  const mTime = document.getElementById('m-btn-time');
+  const timeBtns = [
+    { el: document.getElementById('btn-day'), label: 'Gündüz' },
+    { el: document.getElementById('btn-dusk'), label: 'Akşam' },
+    { el: document.getElementById('btn-night'), label: 'Gece' },
+  ];
+  if (mTime && timeBtns.every(t => t.el)) {
+    mTime.onclick = () => {
+      const cur = timeBtns.findIndex(t => t.el.classList.contains('active'));
+      const nxt = (cur + 1) % timeBtns.length;
+      timeBtns[nxt].el.click();
+      mTime.textContent = timeBtns[nxt].label;
+    };
+  }
+
+  const mNav = document.getElementById('m-btn-nav');
+  const btnOrbit = document.getElementById('btn-orbit');
+  const btnWalk = document.getElementById('btn-walk');
+  if (mNav && btnOrbit && btnWalk) {
+    mNav.onclick = () => {
+      const nextWalk = btnOrbit.classList.contains('active');
+      (nextWalk ? btnWalk : btnOrbit).click();
+      mNav.textContent = nextWalk ? 'Gez' : 'Yörünge';
+      mNav.classList.toggle('active', nextWalk);
+    };
+  }
+
+  const deskCams = Array.from(document.querySelectorAll('.cam-grid button[data-cam]'));
+  const mobCams = Array.from(document.querySelectorAll('#mobile-cam-bar button[data-mcam]'));
+  const syncCamPills = (camId) => {
+    mobCams.forEach(b => b.classList.toggle('active', b.dataset.mcam === camId));
+  };
+  mobCams.forEach(b => {
+    b.onclick = () => {
+      const target = deskCams.find(d => d.dataset.cam === b.dataset.mcam);
+      if (target) target.click();
+      syncCamPills(b.dataset.mcam);
+    };
+  });
+  deskCams.forEach(d => {
+    d.addEventListener('click', () => {
+      syncCamPills(d.dataset.cam);
+      if (window.innerWidth <= 900) toggleSheet(false);
+    });
+  });
+
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 180);
+  });
+
+  if (window.innerWidth <= 768) {
+    const selQ = document.getElementById('sel-qual');
+    if (selQ && selQ.value !== 'low') {
+      selQ.value = 'low';
+      selQ.dispatchEvent(new Event('change'));
+    }
+  }
+})();
 
 })();
 
