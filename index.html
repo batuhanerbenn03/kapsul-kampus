@@ -458,6 +458,17 @@
       body.layout-landscape #mobile-cam-strip { display: flex !important; top: 52px; bottom: auto; left: 10px; max-width: 58vw; height: 38px; }
       body.layout-landscape #mobile-bottom-dock { display: grid !important; left: auto; right: 10px; bottom: 10px; width: 310px; }
     }
+
+    /* === MOBILE JOYSTICK & TOUCH POLISH === */
+    #wrap canvas { touch-action: none; }
+    body.layout-portrait #joy {
+      bottom: calc(116px + env(safe-area-inset-bottom));
+      left: 16px;
+    }
+    body.layout-landscape #joy {
+      bottom: max(18px, env(safe-area-inset-bottom));
+      left: max(20px, env(safe-area-inset-left));
+    }
   </style>
 </head>
 <body>
@@ -687,6 +698,7 @@
         <div class="orient-anim"></div>
         <h2>Kampüs-Kapsül 3B Vitrin</h2>
         <p>En geniş mimari görüş ve akıcı kontroller için <b>Yatay Görünüm</b> önerilir. İstediğiniz zaman sağ üstteki tek tuşla değiştirebilirsiniz.</p>
+        <p style="font-size:11.5px;margin:-4px 0 12px;color:#cbd5e1;"><b style="color:var(--accent);">Gez Modu:</b> Sol başparmakla yürüyün, sağ parmakla ekranda 360° dönün.</p>
         <div class="modal-btn-col">
           <button id="om-landscape" class="btn-primary" type="button">Yatay Görünümle Başla (Önerilen)</button>
           <button id="om-portrait" class="btn-secondary" type="button">Dikey Görünümle Devam Et</button>
@@ -64785,8 +64797,19 @@ function setOrientationMode(mode, tryLock = false) {
   document.body.classList.toggle('layout-landscape', mode === 'landscape');
   document.getElementById('orient-lbl').textContent = mode === 'landscape' ? 'Yatay' : 'Dikey';
   document.getElementById('btn-orient-toggle').classList.toggle('active', mode === 'landscape');
-  if (tryLock && mode === 'landscape' && screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {});
+  if (tryLock && mode === 'landscape') {
+    (async () => {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (e) {
+        showToast('Telefonunuzu yan çevirerek yatay moda geçebilirsiniz');
+      }
+    })();
   }
   setTimeout(() => window.dispatchEvent(new Event('resize')), 120);
 }
@@ -64862,6 +64885,8 @@ function resetJoy() { joyTouchId = null; joy.x = 0; joy.y = 0; jK.style.left = '
 jZ.addEventListener('touchstart', (e) => { e.preventDefault(); if (joyTouchId === null && e.changedTouches.length) { joyTouchId = e.changedTouches[0].identifier; updateJoyFromTouch(e.changedTouches[0]); } }, { passive: false });
 jZ.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.touches) if (t.identifier === joyTouchId) updateJoyFromTouch(t); }, { passive: false });
 jZ.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === joyTouchId) resetJoy(); });
+jZ.addEventListener('touchcancel', (e) => { for (const t of e.changedTouches) if (t.identifier === joyTouchId) resetJoy(); });
+if (renderer && renderer.domElement) renderer.domElement.style.touchAction = 'none';
 
 renderer.domElement.addEventListener('touchstart', (e) => {
   if (navMode !== 'walk') return;
@@ -64876,7 +64901,9 @@ renderer.domElement.addEventListener('touchmove', (e) => {
     lookLX = t.clientX; lookLY = t.clientY;
   }
 }, { passive: false });
-renderer.domElement.addEventListener('touchend', (e) => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; });
+const endLookTouch = (e) => { for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null; };
+renderer.domElement.addEventListener('touchend', endLookTouch);
+renderer.domElement.addEventListener('touchcancel', endLookTouch);
 
 let _lastW = window.innerWidth, _lastH = window.innerHeight;
 window.addEventListener('resize', () => {
@@ -64886,10 +64913,15 @@ window.addEventListener('resize', () => {
     _lastW = W; _lastH = H;
     if (W <= 960) {
       const nat = H > W ? 'portrait' : 'landscape';
+      if (nat === 'landscape' && orientModal.classList.contains('show')) {
+        orientModal.classList.remove('show');
+        try { sessionStorage.setItem('kk_orient_done', '1'); } catch (e) {}
+      }
       if (nat !== AppState.orientation) setOrientationMode(nat, false);
     }
   }
 });
+window.addEventListener('orientationchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 180));
 document.addEventListener('visibilitychange', () => { isPaused = document.hidden; if (!isPaused) lastTimeMs = performance.now(); });
 
 function enforceOrbitCameraBounds() {
