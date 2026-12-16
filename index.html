@@ -102,7 +102,7 @@
     #joy { position: absolute; bottom: 60px; left: 20px; width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,0.08); border: 2px solid rgba(226,160,63,0.65); z-index: 20; display: none; touch-action: none; }
     #joy-k { position: absolute; left: 32px; top: 32px; width: 40px; height: 40px; border-radius: 50%; background: rgba(226,160,63,0.85); pointer-events: none; }
 
-    /* === MOBILE RESPONSIVE OVERLAY & BOTTOM SHEET === */
+    /* === MOBILE RESPONSIVE, WELCOME & LANDSCAPE HUD === */
     html, body {
       height: 100%;
       height: 100dvh;
@@ -110,9 +110,107 @@
       -webkit-tap-highlight-color: transparent;
     }
     #wrap canvas { touch-action: none; display: block; }
-    #mobile-dock, #mobile-backdrop, .sheet-header, #mobile-cam-bar { display: none; }
+    #mobile-dock, #mobile-backdrop, .sheet-header, #mobile-cam-bar, #mobile-welcome { display: none; }
 
-    @media (max-width: 900px) {
+    @keyframes phoneTilt {
+      0%, 20% { transform: rotate(0deg); }
+      50%, 80% { transform: rotate(-90deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @media (max-width: 960px) {
+      #mobile-welcome.show {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(10, 14, 22, 0.84);
+        backdrop-filter: blur(10px);
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .mw-card {
+        width: 100%;
+        max-width: 360px;
+        background: rgba(18, 23, 33, 0.96);
+        border: 1px solid rgba(226, 160, 63, 0.45);
+        border-top: 3px solid var(--accent);
+        border-radius: 16px;
+        padding: 22px 20px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      }
+      .mw-icon {
+        width: 34px;
+        height: 54px;
+        margin: 0 auto 14px auto;
+        border: 2.5px solid var(--accent);
+        border-radius: 7px;
+        position: relative;
+        animation: phoneTilt 2.6s ease-in-out infinite;
+      }
+      .mw-icon::after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 10px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px;
+      }
+      .mw-card h2 {
+        font-size: 17px;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 6px;
+      }
+      .mw-card p {
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.5;
+        margin-bottom: 14px;
+      }
+      .mw-tips {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        text-align: left;
+        font-size: 11.5px;
+        color: #e2e8f0;
+        line-height: 1.55;
+        margin-bottom: 16px;
+      }
+      .mw-tips b { color: var(--accent); }
+      .mw-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      #m-btn-landscape {
+        width: 100%;
+        min-height: 44px;
+        background: var(--accent);
+        color: #12151a;
+        border: none;
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 700;
+      }
+      #m-btn-portrait {
+        width: 100%;
+        min-height: 40px;
+        background: rgba(255, 255, 255, 0.07);
+        color: #e2e8f0;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+
       .hud-top {
         top: max(10px, env(safe-area-inset-top));
         left: 10px;
@@ -295,11 +393,47 @@
       #present-exit { bottom: max(18px, env(safe-area-inset-bottom)); right: 14px; }
     }
 
-    @media (max-width: 900px) and (max-height: 480px) {
-      .panel { max-height: 82dvh; }
-      .hud-top { padding: 6px 10px; }
-      #mobile-cam-bar { bottom: calc(60px + env(safe-area-inset-bottom)); }
-      #mobile-dock button { min-height: 36px; }
+    @media (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
+      .hud-top {
+        top: max(8px, env(safe-area-inset-top));
+        left: max(10px, env(safe-area-inset-left));
+        right: auto;
+        max-width: 235px;
+        padding: 6px 10px;
+      }
+      #mobile-cam-bar {
+        top: max(8px, env(safe-area-inset-top));
+        left: 256px;
+        right: max(10px, env(safe-area-inset-right));
+        bottom: auto;
+      }
+      #mobile-dock {
+        left: auto;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: 320px;
+        padding: 5px;
+      }
+      #mobile-dock button { min-height: 36px; font-size: 11.5px; }
+      #joy {
+        bottom: max(18px, env(safe-area-inset-bottom));
+        left: max(20px, env(safe-area-inset-left));
+      }
+      #tooltip { bottom: max(62px, env(safe-area-inset-bottom)); }
+      .split-tag { bottom: max(62px, env(safe-area-inset-bottom)); }
+      .panel {
+        top: 10px;
+        bottom: 10px;
+        right: 10px;
+        left: auto;
+        width: 310px;
+        max-height: calc(100dvh - 20px);
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        transform: translateX(115%);
+        padding: 0 12px 14px 12px;
+      }
+      body.sheet-open .panel { transform: translateX(0); }
     }
   </style>
   
@@ -456,6 +590,22 @@
     <div id="joy"><div id="joy-k"></div></div>
     <button id="present-exit">Sunum Modundan Çık (Esc)</button>
     <div class="hint ui-chrome">Yörünge: Sol tık döndür · Sağ tık kaydır | Gez: WASD | Hata Ayıklama: H | Sunum: P</div>
+
+    <div id="mobile-welcome" class="ui-chrome" role="dialog" aria-modal="true" aria-label="Mobil Görünüm">
+      <div class="mw-card">
+        <div class="mw-icon"></div>
+        <h2>Kampüs-Kapsül 3B Gezgin</h2>
+        <p>Geniş 3B görüş ve rahat kontrol için ekranı yatay konuma çevirebilirsiniz; arayüz otomatik uyarlanır.</p>
+        <div class="mw-tips">
+          <div><b>Yörünge:</b> Tek parmak döndür, iki parmak yakınlaş</div>
+          <div><b>Gez Modu:</b> Sol başparmakla yürü, sağ parmakla etrafa bak</div>
+        </div>
+        <div class="mw-actions">
+          <button id="m-btn-landscape" type="button">Yatay Moda Geç (Önerilen)</button>
+          <button id="m-btn-portrait" type="button">Dikey Devam Et</button>
+        </div>
+      </div>
+    </div>
 
     <div id="help-modal">
       <div class="help-box">
@@ -63575,13 +63725,81 @@ window.addEventListener('mousemove', (e) => {
   walk.lx = e.clientX; walk.ly = e.clientY;
 });
 const jZ = document.getElementById('joy'), jK = document.getElementById('joy-k');
+let joyTouchId = null;
+let lookTouchId = null, lookLX = 0, lookLY = 0;
+
+function updateJoyFromTouch(t) {
+  const r = jZ.getBoundingClientRect();
+  joy.x = THREE.MathUtils.clamp((t.clientX - (r.left + 52)) / 36, -1, 1);
+  joy.y = THREE.MathUtils.clamp((t.clientY - (r.top + 52)) / 36, -1, 1);
+  jK.style.left = `${32 + joy.x * 26}px`;
+  jK.style.top = `${32 + joy.y * 26}px`;
+}
+function resetJoy() {
+  joyTouchId = null;
+  joy.x = 0; joy.y = 0;
+  jK.style.left = '32px'; jK.style.top = '32px';
+}
+jZ.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  if (joyTouchId === null && e.changedTouches.length > 0) {
+    joyTouchId = e.changedTouches[0].identifier;
+    updateJoyFromTouch(e.changedTouches[0]);
+  }
+}, { passive: false });
 jZ.addEventListener('touchmove', (e) => {
-  e.preventDefault(); const r = jZ.getBoundingClientRect();
-  joy.x = THREE.MathUtils.clamp((e.touches[0].clientX - (r.left + 52)) / 36, -1, 1);
-  joy.y = THREE.MathUtils.clamp((e.touches[0].clientY - (r.top + 52)) / 36, -1, 1);
-  jK.style.left = `${32 + joy.x * 26}px`; jK.style.top = `${32 + joy.y * 26}px`;
+  e.preventDefault();
+  for (let i = 0; i < e.touches.length; i++) {
+    if (e.touches[i].identifier === joyTouchId) {
+      updateJoyFromTouch(e.touches[i]);
+      break;
+    }
+  }
+}, { passive: false });
+jZ.addEventListener('touchend', (e) => {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyTouchId) { resetJoy(); break; }
+  }
 });
-jZ.addEventListener('touchend', () => { joy.x = 0; joy.y = 0; jK.style.left = '32px'; jK.style.top = '32px'; });
+jZ.addEventListener('touchcancel', (e) => {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyTouchId) { resetJoy(); break; }
+  }
+});
+
+renderer.domElement.addEventListener('touchstart', (e) => {
+  if (navMode !== 'walk') return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (t.identifier !== joyTouchId && lookTouchId === null) {
+      lookTouchId = t.identifier;
+      lookLX = t.clientX;
+      lookLY = t.clientY;
+      break;
+    }
+  }
+}, { passive: false });
+renderer.domElement.addEventListener('touchmove', (e) => {
+  if (navMode !== 'walk' || lookTouchId === null) return;
+  for (let i = 0; i < e.touches.length; i++) {
+    const t = e.touches[i];
+    if (t.identifier === lookTouchId) {
+      e.preventDefault();
+      walk.yaw -= (t.clientX - lookLX) * 0.0055;
+      walk.pitch = THREE.MathUtils.clamp(walk.pitch - (t.clientY - lookLY) * 0.004, -0.7, 0.7);
+      lookLX = t.clientX;
+      lookLY = t.clientY;
+      break;
+    }
+  }
+}, { passive: false });
+const endLookTouch = (e) => {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === lookTouchId) { lookTouchId = null; break; }
+  }
+};
+renderer.domElement.addEventListener('touchend', endLookTouch);
+renderer.domElement.addEventListener('touchcancel', endLookTouch);
 window.addEventListener('resize', () => { renderer.setSize(window.innerWidth, window.innerHeight); updateProjection(); });
 
 // Pause loop automatically when tab is in background!
@@ -63823,7 +64041,7 @@ async function boot() {
 }
 boot();
 
-// === MOBILE UI & TOUCH ENHANCEMENTS ===
+// === MOBILE UI, ORIENTATION & WELCOME OVERLAY ===
 (function initMobileUI() {
   if (renderer && renderer.domElement) {
     renderer.domElement.style.touchAction = 'none';
@@ -63874,6 +64092,7 @@ boot();
       (nextWalk ? btnWalk : btnOrbit).click();
       mNav.textContent = nextWalk ? 'Gez' : 'Yörünge';
       mNav.classList.toggle('active', nextWalk);
+      if (nextWalk) showTip('Sol joystick ile yürüyün, sağ parmakla ekranda dönün');
     };
   }
 
@@ -63892,13 +64111,52 @@ boot();
   deskCams.forEach(d => {
     d.addEventListener('click', () => {
       syncCamPills(d.dataset.cam);
-      if (window.innerWidth <= 900) toggleSheet(false);
+      if (window.innerWidth <= 960) toggleSheet(false);
     });
   });
 
-  window.addEventListener('orientationchange', () => {
+  // Mobile welcome & orientation handling
+  const welcomeEl = document.getElementById('mobile-welcome');
+  const btnLand = document.getElementById('m-btn-landscape');
+  const btnPort = document.getElementById('m-btn-portrait');
+  const dismissWelcome = () => {
+    if (welcomeEl) welcomeEl.classList.remove('show');
+    try { sessionStorage.setItem('kk_mw_done', '1'); } catch (e) {}
+  };
+  const isMobileViewport = () => window.innerWidth <= 960;
+  const isPortrait = () => window.innerHeight > window.innerWidth;
+
+  if (welcomeEl && isMobileViewport() && isPortrait()) {
+    let seen = false;
+    try { seen = sessionStorage.getItem('kk_mw_done') === '1'; } catch (e) {}
+    if (!seen) welcomeEl.classList.add('show');
+  }
+  if (btnPort) btnPort.onclick = dismissWelcome;
+  if (btnLand) {
+    btnLand.onclick = async () => {
+      dismissWelcome();
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape');
+        }
+      } catch (e) {
+        showTip('Telefonunuzu yan çevirerek yatay moda geçebilirsiniz');
+      }
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 200);
+    };
+  }
+
+  const onOrient = () => {
+    if (!isPortrait()) dismissWelcome();
     setTimeout(() => window.dispatchEvent(new Event('resize')), 180);
-  });
+  };
+  window.addEventListener('orientationchange', onOrient);
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', onOrient);
+  }
 
   if (window.innerWidth <= 768) {
     const selQ = document.getElementById('sel-qual');
